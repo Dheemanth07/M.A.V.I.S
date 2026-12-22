@@ -53,12 +53,12 @@ export class HealthEngineService {
 
         // 1. Evaluate individual physiological and environmental metrics
         const evaluations = {
-            temperature: temp === undefined ? null : this.#tempEval.evaluate(Number(temp)),
-            heartRate: hr === undefined ? null : this.#hrEval.evaluate(Number(hr)),
-            oxygen: spo2 === undefined ? null : this.#o2Eval.evaluate(Number(spo2)),
-            humidity: hum === undefined ? null : this.#humEval.evaluate(Number(hum)),
-            battery: batt === undefined ? null : this.#battEval.evaluate(Number(batt)),
-            thi: thiValue === undefined ? null : this.#thiEval.evaluate(Number(thiValue)),
+            temperature: temp == null ? null : this.#tempEval.evaluate(Number(temp)),
+            heartRate: hr == null ? null : this.#hrEval.evaluate(Number(hr)),
+            oxygen: spo2 == null ? null : this.#o2Eval.evaluate(Number(spo2)),
+            humidity: hum == null ? null : this.#humEval.evaluate(Number(hum)),
+            battery: batt == null ? null : this.#battEval.evaluate(Number(batt)),
+            thi: thiValue == null ? null : this.#thiEval.evaluate(Number(thiValue)),
         };
 
         const context = {

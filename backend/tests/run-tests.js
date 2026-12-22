@@ -441,6 +441,55 @@ const tests = [
             assert.ok(AnimalModel.schema.path("welfordStats"), "welfordStats field must be registered on animalSchema");
         },
     },
+    {
+        name: "calibration guard rejects detached, zero, or unphysiological readings from baseline accumulation",
+        run: async () => {
+            const SensorService = (await import("../features/sensors/sensor.service.js")).default;
+            const service = new SensorService({}, {});
+
+            assert.equal(service.isPlausiblePhysiologicalReading({
+                physiology: { temperature: 38.6, heartRate: 72, respiratoryRate: 22, bloodOxygen: 98 },
+                device: { contactDetected: true, sensorStatus: "optimal" },
+            }), true);
+
+            assert.equal(service.isPlausiblePhysiologicalReading({
+                physiology: { temperature: 38.6, heartRate: 72, respiratoryRate: 22, bloodOxygen: 98 },
+                device: { contactDetected: false, sensorStatus: "detached" },
+            }), false);
+
+            assert.equal(service.isPlausiblePhysiologicalReading({
+                physiology: { temperature: 0, heartRate: 0, respiratoryRate: 0, bloodOxygen: 0 },
+                device: { contactDetected: true },
+            }), false);
+
+            assert.equal(service.isPlausiblePhysiologicalReading({
+                physiology: { temperature: 22.0, heartRate: 70, respiratoryRate: 20, bloodOxygen: 95 },
+            }), false);
+        },
+    },
+    {
+        name: "risk multipliers selectively trigger on true fever and tachycardia without cross-activating on hypothermia/bradycardia",
+        run: async () => {
+            const { evaluateHealth } = await import("../features/health-engine/healthEngine.service.js");
+
+            const hypothermicLethargy = evaluateHealth({
+                temperature: 34.0,
+                heartRate: 70,
+                oxygen: 98,
+                motion: false,
+                lyingDown: true,
+            });
+            assert.equal(hypothermicLethargy.overallRiskScore, 30, "Hypothermia must not trigger febrile lethargy multiplier");
+
+            const bradycardiaHypoxia = evaluateHealth({
+                temperature: 38.5,
+                heartRate: 35,
+                oxygen: 82,
+                motion: true,
+            });
+            assert.equal(bradycardiaHypoxia.overallRiskScore, 90, "Bradycardia must not trigger cardiorespiratory tachycardia distress multiplier");
+        },
+    },
 ];
 
 let passed = 0;

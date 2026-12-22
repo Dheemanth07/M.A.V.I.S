@@ -86,6 +86,31 @@ class SensorService {
     }
 
     /**
+     * Calibration & Telemetry Guard: Validates whether a telemetry packet represents
+     * physically plausible animal physiological readings and valid collar contact.
+     * Rejects detached states, zero readings, and extreme out-of-range hardware faults.
+     *
+     * @param {Object} data - Sensor data payload.
+     * @returns {boolean} True if physically plausible and contact detected.
+     */
+    isPlausiblePhysiologicalReading(data) {
+        if (!data || !data.physiology) return false;
+        const { temperature, heartRate, respiratoryRate, bloodOxygen } = data.physiology;
+        const device = data.device || {};
+
+        if (device.contactDetected === false || device.sensorStatus === "detached") {
+            return false;
+        }
+
+        if (typeof temperature !== "number" || temperature < 30.0 || temperature > 45.0) return false;
+        if (typeof heartRate !== "number" || heartRate < 30 || heartRate > 240) return false;
+        if (typeof bloodOxygen !== "number" || bloodOxygen < 50 || bloodOxygen > 100) return false;
+        if (typeof respiratoryRate !== "number" || respiratoryRate < 5 || respiratoryRate > 120) return false;
+
+        return true;
+    }
+
+    /**
      * Saves a reading and emits alert events for important conditions.
      *
      * @param {Object} data - Validated sensor payload.
@@ -110,7 +135,10 @@ class SensorService {
         const animalKey = String(animal._id);
 
         if (animal.baselineReadingsCount < 10) {
-            // --- PHASE 1: Baseline Initialization (accumulate first 10 readings) ---
+            // --- PHASE 1: Baseline Initialization Guard (first 10 plausible readings) ---
+            if (!this.isPlausiblePhysiologicalReading(data)) {
+                return sensorData;
+            }
             const count = animal.baselineReadingsCount + 1;
             const currentAccumulator = animal.baselineAccumulator || { temperature: 0, heartRate: 0, respiratoryRate: 0, bloodOxygen: 0 };
             const newAccumulator = {

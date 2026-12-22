@@ -20,22 +20,35 @@ export class RiskScoreCalculator {
             baseScore += v;
         }
 
-        const tempSev = allMetricEvaluations.temperature?.severity?.toLowerCase();
-        const hrSev = allMetricEvaluations.heartRate?.severity?.toLowerCase();
-        const o2Sev = allMetricEvaluations.oxygen?.severity?.toLowerCase();
-        const isFebrile = tempSev === 'critical' || tempSev === 'warning';
-        const hasTachycardia = hrSev === 'critical';
-        const isHypoxic = o2Sev === 'critical';
+        const tempState = allMetricEvaluations.temperature?.state?.toLowerCase() ?? '';
+        const tempAlerts = allMetricEvaluations.temperature?.alerts ?? [];
+        // True febrile condition: Fever or Elevated Temperature (excludes hypothermia and low temperature)
+        const isFebrile = tempState.includes('fever') || tempState.includes('elevated') ||
+                          tempAlerts.some(a => a.type === 'fever' || a.type === 'elevatedTemperature');
+
+        const hrState = allMetricEvaluations.heartRate?.state?.toLowerCase() ?? '';
+        const hrAlerts = allMetricEvaluations.heartRate?.alerts ?? [];
+        // True tachycardia: Tachycardia or Elevated Heart Rate (excludes bradycardia and low heart rate)
+        const hasTachycardia = hrState.includes('tachycardia') ||
+                               hrAlerts.some(a => a.type === 'tachycardia');
+        const hasCriticalTachycardia = hrState === 'tachycardia' ||
+                                       hrAlerts.some(a => a.type === 'tachycardia' && a.severity === 'critical');
+
+        const o2State = allMetricEvaluations.oxygen?.state?.toLowerCase() ?? '';
+        const o2Alerts = allMetricEvaluations.oxygen?.alerts ?? [];
+        // True critical hypoxia: SpO2 < 85%
+        const hasCriticalHypoxia = o2State.includes('critical hypoxia') ||
+                                   o2Alerts.some(a => a.type === 'severe-hypoxia');
 
         let synergyMultiplier = 1.0;
 
-        // 1. Synergy: Febrile Lethargy (Fever + Zero Motion) -> DS18B20 + MPU6050 (temp + motion)
+        // 1. Synergy: Febrile Lethargy (Fever + Zero Motion / Recumbency) -> DS18B20 + MPU6050 (temp + motion)
         if (isFebrile && (context.motion === false || context.lyingDown === true)) {
             synergyMultiplier = Math.max(synergyMultiplier, 1.50);
         }
 
-        // 2. Synergy: Cardiorespiratory Distress (Tachycardia + Hypoxia) -> MAX30102 (HR + SpO2)
-        if (hasTachycardia && isHypoxic) {
+        // 2. Synergy: Cardiorespiratory Distress (Critical Tachycardia + Critical Hypoxia <85%) -> MAX30102 (HR + SpO2)
+        if (hasCriticalTachycardia && hasCriticalHypoxia) {
             synergyMultiplier = Math.max(synergyMultiplier, 1.40);
         }
 

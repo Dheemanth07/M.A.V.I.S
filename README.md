@@ -165,7 +165,7 @@ Run the backend unit test suite:
 cd backend
 npm test
 ```
-*Executes 17 test suites covering risk evaluation, baseline calibration, circadian rhythm, and herd contagion models.*
+*Executes 26 unit and integration test cases covering risk evaluation, baseline calibration, synergy guards, and herd contagion models.*
 
 Run frontend linting and build validation:
 ```bash
