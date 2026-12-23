@@ -339,7 +339,7 @@ export const UserDashboardOverview: React.FC<UserDashboardOverviewProps> = ({
                                         </td>
                                         <td className="py-3.5 px-3">
                                             <div className="font-mono text-slate-700 text-xs font-semibold">
-                                                {spo2}% <span className="text-slate-400 font-normal">/</span> {rr} BPM
+                                                {spo2}% <span className="text-slate-400 font-normal">/</span> {rr} breaths/min
                                             </div>
                                             <div className="text-[10px] text-slate-400 font-normal">SpO2 / Resp</div>
                                         </td>

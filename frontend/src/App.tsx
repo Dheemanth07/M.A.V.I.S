@@ -74,6 +74,9 @@ function AppContent() {
     const [connected, setConnected] = useState(false);
     const [activeToastAlert, setActiveToastAlert] = useState<AlertItem | null>(null);
     const animalsRef = useRef<Animal[]>([]);
+    const isFetchingRef = useRef(false);
+    const lastFetchRef = useRef(0);
+    const pendingRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const accountRole = user?.role || 'user';
     const [activeRole, setActiveRole] = useState<'user' | 'admin'>(() => {
@@ -98,17 +101,34 @@ function AppContent() {
         }
     };
 
-    const loadInitialData = async () => {
+    const loadInitialData = async (force = false) => {
+        const now = Date.now();
+        // Coalesce bursts of 32+ Socket.IO events emitted every 3s into at most 1 refresh per 2.5s
+        if (isFetchingRef.current) return;
+        if (!force && now - lastFetchRef.current < 2500) {
+            if (!pendingRefreshTimerRef.current) {
+                pendingRefreshTimerRef.current = setTimeout(() => {
+                    pendingRefreshTimerRef.current = null;
+                    loadInitialData(true);
+                }, 2500 - (now - lastFetchRef.current));
+            }
+            return;
+        }
+        isFetchingRef.current = true;
+        lastFetchRef.current = now;
         try {
-            const animalsData = await fetchAnimals();
+            const [animalsData, alertsData] = await Promise.all([
+                fetchAnimals(),
+                fetchActiveAlerts(),
+            ]);
             const list = animalsData || [];
             setAnimals(list);
             animalsRef.current = list;
-
-            const alertsData = await fetchActiveAlerts();
             setAlerts(alertsData || []);
         } catch (err) {
             console.error('Error fetching backend data:', err);
+        } finally {
+            isFetchingRef.current = false;
         }
     };
 
@@ -117,14 +137,14 @@ function AppContent() {
         if (isAuthenticated && user?.id) {
             setAnimals([]);
             setAlerts([]);
-            loadInitialData();
+            loadInitialData(true);
         }
     }, [user?.id, isAuthenticated]);
 
     useEffect(() => {
         if (!isAuthenticated) return;
 
-        loadInitialData();
+        loadInitialData(true);
 
         // 1. Resilient & Battery-Efficient Socket.IO configuration
         const socket: Socket = io('http://localhost:5000', {
@@ -216,10 +236,6 @@ function AppContent() {
             loadInitialData();
         });
 
-        socket.on('sensor:update', () => {
-            loadInitialData();
-        });
-
         // 2. Dynamic Telemetry Polling Timer based on user collarSettings
         const pollSec = user?.collarSettings?.syncInterval || 5;
         const pollTimer = setInterval(() => {
@@ -234,7 +250,7 @@ function AppContent() {
                 if (!socket.connected) {
                     socket.connect();
                 }
-                loadInitialData();
+                loadInitialData(true);
             }
         };
 
@@ -242,6 +258,10 @@ function AppContent() {
 
         return () => {
             clearInterval(pollTimer);
+            if (pendingRefreshTimerRef.current) {
+                clearTimeout(pendingRefreshTimerRef.current);
+                pendingRefreshTimerRef.current = null;
+            }
             document.removeEventListener('visibilitychange', handleVisibilityChange);
             socket.removeAllListeners();
             setTimeout(() => {

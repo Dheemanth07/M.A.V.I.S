@@ -91,9 +91,9 @@ export class ClinicalDecisionService {
             summary = `Elevated body temperature (${temp.toFixed(1)}°C, +${tempDev}°C) combined with cessation of rumination chewing for ${animal.name}.`;
             differentialDiagnosis = ["Acute Mastitis / Metritis", "Ruminal Acidosis / Indigestion", "Systemic Febrile Infection"];
             recommendations = [
-                "Perform physical examination of udder and abdomen immediately.",
-                "Check rumen motility via left flank auscultation.",
-                "Isolate subject and notify attending veterinarian."
+                "Check the belly and udder for swelling, heat, or pain.",
+                "Watch the left side of the belly for normal stomach movement (chewing / digestion).",
+                "Separate the animal from others and contact the vet."
             ];
         }
         // 2. Multi-Modal Synergy: Febrile Lethargy / Sepsis Risk
@@ -102,9 +102,9 @@ export class ClinicalDecisionService {
             summary = `High body temperature (${temp.toFixed(1)}°C, +${tempDev}°C) with prolonged recumbency or absence of motion detected.`;
             differentialDiagnosis = ["Acute Fever / Severe Infection", "Heat Exhaustion / Thermal Stress", "Systemic Inflammatory Response"];
             recommendations = [
-                `Move ${animal.name} to a shaded, well-ventilated recovery stall.`,
-                "Provide fresh, cool drinking water and monitor fluid intake.",
-                "Administer antipyretics under veterinary protocol if fever persists past 30 minutes."
+                `Move ${animal.name} to a cool, shaded area with good airflow.`,
+                "Give fresh, cool drinking water and watch how much it drinks.",
+                "Call the vet if the fever does not drop after 30 minutes (give medicine only if approved by a vet)."
             ];
         }
         // 3. Cardiorespiratory Distress / Hypoxia
@@ -115,9 +115,9 @@ export class ClinicalDecisionService {
                 : `Elevated physiological strain and tachypneic vitals detected for ${animal.name}.`;
             differentialDiagnosis = ["Bovine Respiratory Disease (BRD)", "Acute Hypoxemia", "Cardiopulmonary Compromise"];
             recommendations = [
-                "Perform thoracic auscultation to check for wheezing or crackles.",
-                "Inspect nasal passages for discharge and ensure clear airway.",
-                "Prioritize for clinical veterinary intervention."
+                "Listen closely to the chest and breathing for wheezing, rattling, or labored breaths.",
+                "Check the nose for mucus or discharge and make sure breathing is clear.",
+                "Contact a vet urgently for a physical checkup."
             ];
         }
         // 4. Exercise-Induced Thermal Elevation (Normal physiological response)
@@ -126,8 +126,8 @@ export class ClinicalDecisionService {
             summary = `Core temperature (${temp.toFixed(1)}°C) is elevated during active physical exertion.`;
             differentialDiagnosis = ["Physiological Exertion Warmth", "Mild Environmental Heat Strain"];
             recommendations = [
-                "Allow animal 15–20 minutes of rest in a shaded paddock.",
-                "Offer clean drinking water to assist natural thermoregulation."
+                "Let the animal rest for 15–20 minutes in the shade.",
+                "Offer clean drinking water to help it cool down naturally."
             ];
         }
         // 5. Hypothermia / Cold Stress
@@ -136,8 +136,8 @@ export class ClinicalDecisionService {
             summary = `Core body temperature has dropped to ${temp.toFixed(1)}°C (${Math.abs(tempDev)}°C below baseline).`;
             differentialDiagnosis = ["Hypothermia / Cold Stress", "Circulatory Shock / Energy Depletion"];
             recommendations = [
-                "Relocate animal into a dry, wind-sheltered recovery stall.",
-                "Provide thick dry bedding and inspect for dehydration or shock."
+                "Move the animal to a dry, warm place away from wind.",
+                "Add thick dry bedding and watch closely for weakness or low water intake."
             ];
         }
         // 6. Neuro-Parasitic Agitation (Head Shaking + Tachycardia)
@@ -146,8 +146,8 @@ export class ClinicalDecisionService {
             summary = `Persistent head shaking paired with elevated pulse rate (${hr} BPM) detected for ${animal.name}.`;
             differentialDiagnosis = ["Otitis Externa / Ear Mite Infestation", "Spinose Ear Tick Irritation", "Neurological Agitation"];
             recommendations = [
-                "Inspect ear canals for ticks, mites, or foreign body irritation.",
-                "Check for localized inflammation or head sensitivity."
+                "Check inside the ears for ticks, bugs, dirt, or anything stuck.",
+                "Look for redness, swelling, or pain around the head and ears."
             ];
         }
         // 7. Resting Tachycardia / Acute Pain
@@ -156,8 +156,8 @@ export class ClinicalDecisionService {
             summary = `Resting heart rate is significantly elevated at ${hr} BPM (+${hrDev} BPM above baseline) during inactivity.`;
             differentialDiagnosis = ["Acute Musculoskeletal Pain", "Subclinical Trauma", "Cardiovascular Stress"];
             recommendations = [
-                "Inspect limbs and hooves for swelling, warmth, or lameness.",
-                "Evaluate for signs of abdominal or surgical pain."
+                "Check legs and hooves for swelling, heat, or limping.",
+                "Watch for signs of stomach discomfort, restlessness, or injury."
             ];
         }
         // 8. Low-Grade Fever
@@ -166,8 +166,8 @@ export class ClinicalDecisionService {
             summary = `Mild temperature increase to ${temp.toFixed(1)}°C (+${tempDev}°C above baseline).`;
             differentialDiagnosis = ["Early Low-Grade Fever", "Environmental Heat Load"];
             recommendations = [
-                "Ensure constant access to shade and clean water.",
-                "Re-evaluate core temperature in 60 minutes."
+                "Keep the animal in the shade with plenty of clean water.",
+                "Check temperature again in 60 minutes."
             ];
         }
         // 9. Healthy Baseline State
@@ -176,8 +176,8 @@ export class ClinicalDecisionService {
             summary = `All physiological vitals are within normal, healthy parameters for ${animal.name}. Core temperature (${temp.toFixed(1)}°C) and heart rate (${hr} BPM) match individual baseline.`;
             differentialDiagnosis = ["Healthy Normal State"];
             recommendations = [
-                "Continue standard nutritional feeding and daily care.",
-                "Telemetry stream is transmitting optimal sensor packets."
+                "Continue normal feeding and daily care.",
+                "All sensor readings are coming in normally."
             ];
         }
 
@@ -251,7 +251,7 @@ Learned Baselines: Temp ${animal.baselines?.temperature || 38.5}°C, Heart Rate 
 Current Telemetry:
 - Core Temp: ${vitals.temperature}°C
 - Heart Rate: ${vitals.heartRate} BPM
-- Respiration: ${vitals.respiratoryRate || 'N/A'} BPM
+- Respiration: ${vitals.respiratoryRate || 'N/A'} breaths per minute
 - SpO2: ${vitals.bloodOxygen ? `${vitals.bloodOxygen}%` : 'N/A'}
 - Activity: ${vitals.motion ? 'Active Motion' : 'Resting'} (${vitals.lyingDown ? 'Lying Down' : 'Standing'})
 - Rumination: ${vitals.rumination === false ? 'Ceased / Depressed' : 'Active Chewing'}

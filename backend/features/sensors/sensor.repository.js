@@ -37,11 +37,11 @@ class SensorRepository {
      * @param {Date} to - End of the requested time range.
      * @returns {Promise<Object[]>} Readings ordered from newest to oldest.
      */
-    async findByRange(animalId, from, to) {
+    async findByRange(animalId, from, to, limit = 200) {
         return await this.#model.find({
             animalId,
             timestamp: { $gte: from, $lte: to },
-        }).sort({ timestamp: -1 });
+        }).sort({ timestamp: -1 }).limit(limit);
     }
 }
 

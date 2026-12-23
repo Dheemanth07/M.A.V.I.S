@@ -68,6 +68,11 @@ export interface AlertItem {
     type: 'ANOMALY' | 'BATTERY' | 'FEVER' | string;
     severity: 'critical' | 'warning' | 'none' | string;
     message: string;
+    metric?: string;
+    value?: number;
+    peakValue?: number;
+    occurrenceCount?: number;
+    lastSeenAt?: string;
     status: 'active' | 'acknowledged' | 'resolved';
     createdAt?: string;
 }

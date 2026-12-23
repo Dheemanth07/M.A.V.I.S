@@ -340,7 +340,7 @@ export async function seedUserHerdIfNeeded(userId) {
                 animalId: luna._id,
                 type: "ANOMALY",
                 severity: "critical",
-                message: "Acute Tachypnea & Hypoxia: Respiratory rate elevated to 48 BPM and SpO2 depressed to 88%. Clinical auscultation advised.",
+                message: "Acute Tachypnea & Hypoxia: Respiratory rate elevated to 48 breaths per minute and SpO2 depressed to 88%. Clinical auscultation advised.",
                 metric: "physiology",
                 value: 48,
                 status: "active"

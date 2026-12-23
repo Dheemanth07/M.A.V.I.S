@@ -36,12 +36,27 @@ const alertSchema = new mongoose.Schema(
             enum: ["active", "acknowledged", "resolved"],
             default: "active",
             index: true // Speeds up queries for "Show me all active alerts"
+        },
+        occurrenceCount: {
+            type: Number,
+            default: 1,
+            min: 1
+        },
+        peakValue: {
+            type: Number
+        },
+        lastSeenAt: {
+            type: Date,
+            default: Date.now
         }
     },
     {
         timestamps: true // Automatically gives us createdAt and updatedAt
     }
 );
+
+// Fast deduplication lookup for ongoing incidents per animal/type/metric
+alertSchema.index({ animalId: 1, type: 1, metric: 1, status: 1 });
 
 const Alert = mongoose.model("Alert", alertSchema);
 export default Alert;
